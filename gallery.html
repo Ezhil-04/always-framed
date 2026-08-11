@@ -23,85 +23,417 @@
   <meta name="twitter:description" content="Explore Capturer Photography’s visual storytelling.">
   <meta name="twitter:image" content="https://yourdomain.com/assets/og-gallery.jpg">
 
-  
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css">
   <link rel="stylesheet" href="gallery.css">
-  <link rel="stylesheet" href="nav.css">
+  
+  <style>
+    /* Back Button Styles */
+    .back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-family: 'Arial', sans-serif;
+      transition: all 0.3s ease;
+      padding: 10px 15px;
+      border-radius: 50px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .back-btn i {
+      font-size: 24px;
+      transition: transform 0.3s ease;
+    }
+
+    .back-btn .back-text {
+      max-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 16px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    .back-btn:hover {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 10px 25px;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .back-btn:hover .back-text {
+      max-width: 100px;
+      opacity: 1;
+    }
+
+    .back-btn:hover i {
+      transform: translateX(-3px);
+    }
+
+    /* Lightbox styles */
+    .lightbox-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      cursor: pointer;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .lightbox-overlay img {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      animation: scaleIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ===== IMAGE LAZY LOADING WITH FADE (NO SHIMMER) ===== */
+    .gallery-image-wrapper {
+      position: relative;
+      overflow: hidden;
+      background: #f0f0f0;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .gallery-image-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity, transform;
+    }
+
+    .gallery-image-wrapper img.loaded {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Simple placeholder background while loading */
+    .gallery-image-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #e8e8e8;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .gallery-image-wrapper img.loaded ~ .gallery-image-wrapper::after {
+      opacity: 0;
+    }
+
+    /* Ensure image is above the placeholder */
+    .gallery-image-wrapper img {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Adjust gallery section to account for back button */
+    .gallery-section {
+      padding-top: 40px;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      .back-btn {
+        top: 15px;
+        left: 15px;
+        padding: 8px 12px;
+      }
+
+      .back-btn i {
+        font-size: 20px;
+      }
+
+      .back-btn .back-text {
+        font-size: 14px;
+      }
+
+      .back-btn:hover {
+        padding: 8px 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .back-btn {
+        top: 10px;
+        left: 10px;
+        padding: 6px 10px;
+      }
+
+      .back-btn i {
+        font-size: 18px;
+      }
+
+      .back-btn .back-text {
+        font-size: 12px;
+      }
+
+      .back-btn:hover {
+        padding: 6px 14px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-      <div id="header-placeholder"></div>
-      <div class="background-layer"></div>
+  <!-- Background Layer -->
+  <div class="background-layer"></div>
+
+  <!-- Back Button -->
+  <a href="#" onclick="goBack(event)" class="back-btn" title="Go back">
+    <i class="ri-arrow-left-line"></i>
+    <span class="back-text">Go back</span>
+  </a>
 
   <main>
-      <section class="gallery-section">
-      <h1 class="gallery-title cursive">  Our Gallery</h1>
- <div class="gallery">
-    <div class="col col-1">
-      <a href="assets/gallery/pic6.jpg" class="lightbox"><img src="assets/gallery/pic6.jpg" alt="Gallery image 6" loading="lazy" /></a>
-      <a href="assets/gallery/pic2.jpg" class="lightbox"><img src="assets/gallery/pic2.jpg" alt="Gallery image 2" loading="lazy" /></a>
-      <a href="assets/gallery/pic3.jpg" class="lightbox"><img src="assets/gallery/pic3.jpg" alt="Gallery image 3" loading="lazy" /></a>
-      <a href="assets/gallery/pic4.jpg" class="lightbox"><img src="assets/gallery/pic4.jpg" alt="Gallery image 4" loading="lazy" /></a>
-      <a href="assets/gallery/pic5.jpg" class="lightbox"><img src="assets/gallery/pic5.jpg" alt="Gallery image 5" loading="lazy" /></a>
-
-      <a href="assets/gallery/pic7.jpg" class="lightbox"><img src="assets/gallery/pic7.jpg" alt="Gallery image 7" loading="lazy" /></a>
-      <a href="assets/gallery/pic8.jpg" class="lightbox"><img src="assets/gallery/pic8.jpg" alt="Gallery image 8" loading="lazy" /></a>
-      <a href="assets/gallery/pic9.jpg" class="lightbox"><img src="assets/gallery/pic9.jpg" alt="Gallery image 9" loading="lazy" /></a>
-      <a href="assets/gallery/pic1.jpg" class="lightbox"><img src="assets/gallery/pic1.jpg" alt="Gallery image 1" loading="lazy" /></a>
-    </div>
-
-    <div class="col col-2">
-      <a href="assets/gallery/pic15.jpg" class="lightbox"><img src="assets/gallery/pic15.jpg" alt="Gallery image 15" loading="lazy" /></a>
-      <a href="assets/gallery/pic11.jpg" class="lightbox"><img src="assets/gallery/pic11.jpg" alt="Gallery image 11" loading="lazy" /></a>
-      <a href="assets/gallery/pic12.jpg" class="lightbox"><img src="assets/gallery/pic12.jpg" alt="Gallery image 12" loading="lazy" /></a>
-      <a href="assets/gallery/pic13.jpg" class="lightbox"><img src="assets/gallery/pic13.jpg" alt="Gallery image 13" loading="lazy" /></a>
-      <a href="assets/gallery/pic14.jpg" class="lightbox"><img src="assets/gallery/pic14.jpg" alt="Gallery image 14" loading="lazy" /></a>
-
-      <a href="assets/gallery/pic16.jpg" class="lightbox"><img src="assets/gallery/pic16.jpg" alt="Gallery image 16" loading="lazy" /></a>
-      <a href="assets/gallery/pic17.jpg" class="lightbox"><img src="assets/gallery/pic17.jpg" alt="Gallery image 17" loading="lazy" /></a>
-      <a href="assets/gallery/pic10.jpg" class="lightbox"><img src="assets/gallery/pic10.jpg" alt="Gallery image 10" loading="lazy" /></a>
-      <a href="assets/gallery/pic18.jpg" class="lightbox"><img src="assets/gallery/pic18.jpg" alt="Gallery image 18" loading="lazy" /></a>
-    </div>
-
-    <div class="col col-3">
+    <section class="gallery-section">
+      <h1 class="gallery-title cursive">Our Gallery</h1>
       
-      <a href="assets/gallery/pic20.jpg" class="lightbox"><img src="assets/gallery/pic20.jpg" alt="Gallery image 20" loading="lazy" /></a>
-      <a href="assets/gallery/pic21.jpg" class="lightbox"><img src="assets/gallery/pic21.jpg" alt="Gallery image 21" loading="lazy" /></a>
-      <a href="assets/gallery/pic22.jpg" class="lightbox"><img src="assets/gallery/pic22.jpg" alt="Gallery image 22" loading="lazy" /></a>
-      <a href="assets/gallery/pic23.jpg" class="lightbox"><img src="assets/gallery/pic23.jpg" alt="Gallery image 23" loading="lazy" /></a>
-      <a href="assets/gallery/pic24.jpg" class="lightbox"><img src="assets/gallery/pic24.jpg" alt="Gallery image 24" loading="lazy" /></a>
-      <a href="assets/gallery/pic25.jpg" class="lightbox"><img src="assets/gallery/pic25.jpg" alt="Gallery image 25" loading="lazy" /></a>
-      <a href="assets/gallery/pic26.jpg" class="lightbox"><img src="assets/gallery/pic26.jpg" alt="Gallery image 26" loading="lazy" /></a>
-      <a href="assets/gallery/pic19.jpg" class="lightbox"><img src="assets/gallery/pic19.jpg" alt="Gallery image 19" loading="lazy" /></a>
-    </div>
-  </div>
+      <div class="gallery">
+        <!-- Column 1 -->
+        <div class="col col-1">
+          <a href="assets/gallery/pic6.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic6.jpg" alt="Gallery image 6" loading="lazy" data-src="assets/gallery/pic6.jpg" />
+          </a>
+          <a href="assets/gallery/pic2.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic2.jpg" alt="Gallery image 2" loading="lazy" data-src="assets/gallery/pic2.jpg" />
+          </a>
+          <a href="assets/gallery/pic3.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic3.jpg" alt="Gallery image 3" loading="lazy" data-src="assets/gallery/pic3.jpg" />
+          </a>
+          <a href="assets/gallery/pic4.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic4.jpg" alt="Gallery image 4" loading="lazy" data-src="assets/gallery/pic4.jpg" />
+          </a>
+          <a href="assets/gallery/pic5.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic5.jpg" alt="Gallery image 5" loading="lazy" data-src="assets/gallery/pic5.jpg" />
+          </a>
+          <a href="assets/gallery/pic7.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic7.jpg" alt="Gallery image 7" loading="lazy" data-src="assets/gallery/pic7.jpg" />
+          </a>
+          <a href="assets/gallery/pic8.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic8.jpg" alt="Gallery image 8" loading="lazy" data-src="assets/gallery/pic8.jpg" />
+          </a>
+          <a href="assets/gallery/pic9.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic9.jpg" alt="Gallery image 9" loading="lazy" data-src="assets/gallery/pic9.jpg" />
+          </a>
+          <a href="assets/gallery/pic1.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic1.jpg" alt="Gallery image 1" loading="lazy" data-src="assets/gallery/pic1.jpg" />
+          </a>
+        </div>
 
+        <!-- Column 2 -->
+        <div class="col col-2">
+          <a href="assets/gallery/pic15.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic15.jpg" alt="Gallery image 15" loading="lazy" data-src="assets/gallery/pic15.jpg" />
+          </a>
+          <a href="assets/gallery/pic11.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic11.jpg" alt="Gallery image 11" loading="lazy" data-src="assets/gallery/pic11.jpg" />
+          </a>
+          <a href="assets/gallery/pic12.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic12.jpg" alt="Gallery image 12" loading="lazy" data-src="assets/gallery/pic12.jpg" />
+          </a>
+          <a href="assets/gallery/pic13.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic13.jpg" alt="Gallery image 13" loading="lazy" data-src="assets/gallery/pic13.jpg" />
+          </a>
+          <a href="assets/gallery/pic14.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic14.jpg" alt="Gallery image 14" loading="lazy" data-src="assets/gallery/pic14.jpg" />
+          </a>
+          <a href="assets/gallery/pic16.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic16.jpg" alt="Gallery image 16" loading="lazy" data-src="assets/gallery/pic16.jpg" />
+          </a>
+          <a href="assets/gallery/pic17.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic17.jpg" alt="Gallery image 17" loading="lazy" data-src="assets/gallery/pic17.jpg" />
+          </a>
+          <a href="assets/gallery/pic10.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic10.jpg" alt="Gallery image 10" loading="lazy" data-src="assets/gallery/pic10.jpg" />
+          </a>
+          <a href="assets/gallery/pic18.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic18.jpg" alt="Gallery image 18" loading="lazy" data-src="assets/gallery/pic18.jpg" />
+          </a>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="col col-3">
+          <a href="assets/gallery/pic20.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic20.jpg" alt="Gallery image 20" loading="lazy" data-src="assets/gallery/pic20.jpg" />
+          </a>
+          <a href="assets/gallery/pic21.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic21.jpg" alt="Gallery image 21" loading="lazy" data-src="assets/gallery/pic21.jpg" />
+          </a>
+          <a href="assets/gallery/pic22.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic22.jpg" alt="Gallery image 22" loading="lazy" data-src="assets/gallery/pic22.jpg" />
+          </a>
+          <a href="assets/gallery/pic23.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic23.jpg" alt="Gallery image 23" loading="lazy" data-src="assets/gallery/pic23.jpg" />
+          </a>
+          <a href="assets/gallery/pic24.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic24.jpg" alt="Gallery image 24" loading="lazy" data-src="assets/gallery/pic24.jpg" />
+          </a>
+          <a href="assets/gallery/pic25.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic25.jpg" alt="Gallery image 25" loading="lazy" data-src="assets/gallery/pic25.jpg" />
+          </a>
+          <a href="assets/gallery/pic26.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic26.jpg" alt="Gallery image 26" loading="lazy" data-src="assets/gallery/pic26.jpg" />
+          </a>
+          <a href="assets/gallery/pic19.jpg" class="lightbox gallery-image-wrapper">
+            <img src="assets/gallery/pic19.jpg" alt="Gallery image 19" loading="lazy" data-src="assets/gallery/pic19.jpg" />
+          </a>
+        </div>
+      </div>
     </section>
   </main>
 
+  <script>
+    // ==========================================
+    // 📸 SMOOTH IMAGE LOADING WITH INTERSECTION OBSERVER
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const images = document.querySelectorAll('.gallery-image-wrapper img');
+      
+      // Create an Intersection Observer
+      const imageObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            
+            // If image is already loaded, just add the class
+            if (img.complete && img.naturalHeight !== 0) {
+              img.classList.add('loaded');
+              observer.unobserve(img);
+              return;
+            }
+            
+            // Otherwise, wait for it to load
+            img.addEventListener('load', () => {
+              img.classList.add('loaded');
+              observer.unobserve(img);
+            });
+            
+            // Fallback: if image fails to load, still show it after a timeout
+            img.addEventListener('error', () => {
+              img.classList.add('loaded');
+              observer.unobserve(img);
+            });
+            
+            // Safety timeout - show image even if load event doesn't fire
+            setTimeout(() => {
+              if (!img.classList.contains('loaded')) {
+                img.classList.add('loaded');
+                observer.unobserve(img);
+              }
+            }, 5000);
+          }
+        });
+      }, {
+        rootMargin: '100px', // Start loading 100px before image enters viewport
+        threshold: 0.01
+      });
+      
+      // Observe all gallery images
+      images.forEach(img => {
+        imageObserver.observe(img);
+        
+        // If image is already loaded (cached), add class immediately
+        if (img.complete && img.naturalHeight !== 0) {
+          img.classList.add('loaded');
+          imageObserver.unobserve(img);
+        }
+      });
+    });
 
- <script src="nav.js"></script>
-<script>
+    // ==========================================
+    // 💡 LIGHTBOX FUNCTIONALITY
+    // ==========================================
     document.querySelectorAll('.lightbox').forEach(link => {
       link.addEventListener('click', function (e) {
         e.preventDefault();
+        
+        // Get the image source from the href
+        const imgSrc = this.href;
+        
+        // Create overlay
         const overlay = document.createElement('div');
         overlay.className = 'lightbox-overlay';
-        overlay.innerHTML = `<img src="${this.href}" alt="">`;
-        overlay.addEventListener('click', () => overlay.remove());
+        
+        // Create image with loading animation
+        const img = document.createElement('img');
+        img.src = imgSrc;
+        img.alt = this.querySelector('img')?.alt || 'Gallery image';
+        img.style.opacity = '0';
+        img.style.transition = 'opacity 0.3s ease';
+        
+        overlay.appendChild(img);
         document.body.appendChild(overlay);
+        
+        // Fade in the image
+        requestAnimationFrame(() => {
+          img.style.opacity = '1';
+        });
+        
+        // Close on click
+        overlay.addEventListener('click', () => {
+          overlay.remove();
+        });
       });
     });
-   
 
-  fetch('header.html')
-    .then(res => res.text())
-    .then(data => {
-      document.getElementById('header-placeholder').innerHTML = data;
+    // ==========================================
+    // 🔙 GO BACK FUNCTION
+    // ==========================================
+    function goBack(e) {
+      e.preventDefault();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '/';
+      }
+    }
+
+    // ==========================================
+    // ⌨️ CLOSE LIGHTBOX WITH ESCAPE KEY
+    // ==========================================
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const overlay = document.querySelector('.lightbox-overlay');
+        if (overlay) overlay.remove();
+      }
     });
-
   </script>
-  
-  
 </body>
 </html>

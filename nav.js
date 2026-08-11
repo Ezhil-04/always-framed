@@ -1,84 +1,116 @@
-// nav.js
+// ========== nav.js ==========
 
-// Wait for the DOM to load completely
 document.addEventListener("DOMContentLoaded", () => {
-  const initNavbar = () => {
-    const nav = document.querySelector('nav');
-    const menuBtn = document.getElementById('menu-btn');
-    const navLinks = document.getElementById('nav-links');
-    const menuIcon = menuBtn?.querySelector('i');
-    const navLinkItems = navLinks?.querySelectorAll('a') || [];
+  const nav = document.querySelector("#mainNav");
+  const menuBtn = document.getElementById("menu-btn");
+  const navLinks = document.getElementById("nav-links");
+  const menuIcon = menuBtn?.querySelector("i");
+  const navLinkItems = navLinks?.querySelectorAll("a") || [];
+  
+  // ==========================================
+  // 📏 Calculate navbar height for scroll offset
+  // ==========================================
+  function getNavbarHeight() {
+    if (!nav) return 80; // fallback
+    return nav.offsetHeight;
+  }
 
-    let lastScrollY = window.scrollY;
-    let scrollPaused = false;
-
-    // 🍔 Toggle mobile menu open/close
-    if (menuBtn) {
-      menuBtn.addEventListener('click', () => {
-        navLinks.classList.toggle('show');
-
-        if (navLinks.classList.contains('show')) {
-          menuIcon.classList.replace('ri-menu-line', 'ri-close-line');
-        } else {
-          menuIcon.classList.replace('ri-close-line', 'ri-menu-line');
-        }
-      });
-    }
-
-    // 📎 Close nav + menu when clicking nav link
-    navLinkItems.forEach(link => {
-      link.addEventListener('click', () => {
-        scrollPaused = true;
-        nav.classList.add('nav--hidden');
-
-        if (navLinks.classList.contains('show')) {
-          navLinks.classList.remove('show');
-          menuIcon.classList.replace('ri-close-line', 'ri-menu-line');
-        }
-
-        setTimeout(() => {
-          scrollPaused = false;
-        }, 1500);
-      });
+  // Apply scroll margin to all sections
+  function applyScrollOffset() {
+    const navbarHeight = getNavbarHeight();
+    const sections = document.querySelectorAll('section[id]');
+    sections.forEach(section => {
+      section.style.scrollMarginTop = `${navbarHeight + 20}px`; // +20 for extra breathing room
     });
+  }
 
-    // 📜 Scroll behavior
-    window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY;
+  // ==========================================
+  // 🎬 Desktop Navbar Fade-in after 3 seconds
+  // ==========================================
+  setTimeout(() => {
+    nav?.classList.add("nav-visible");
+    // Apply offset after navbar is visible
+    setTimeout(applyScrollOffset, 100);
+  }, 3000);
 
-      // ✅ Always show navbar at the top
-      if (currentScrollY <= 0) {
-        nav.classList.remove('nav--hidden');
-        nav.classList.remove('scrolled');
-        return;
-      }
-
-      // ✅ Skip scroll behavior if paused
-      if (scrollPaused) return;
-
-      // ✅ Add/remove background
-      if (currentScrollY > 10) {
-        nav.classList.add('scrolled');
+  // ==========================================
+  // 🍔 Mobile Menu Toggle (smooth close)
+  // ==========================================
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      
+      // Toggle menu with smooth transition
+      if (navLinks.classList.contains("show")) {
+        navLinks.classList.remove("show");
+        menuIcon?.classList.replace("fa-times", "fa-bars");
       } else {
-        nav.classList.remove('scrolled');
+        navLinks.classList.add("show");
+        menuIcon?.classList.replace("fa-bars", "fa-times");
       }
-
-      // ✅ Hide nav on scroll down, show on scroll up
-      if (currentScrollY > lastScrollY && currentScrollY > 100) {
-        nav.classList.add('nav--hidden');
-      } else {
-        nav.classList.remove('nav--hidden');
-      }
-
-      lastScrollY = currentScrollY;
     });
-  };
+  }
 
-  // Detect when header is injected
-  const headerCheck = setInterval(() => {
-    if (document.querySelector('nav')) {
-      clearInterval(headerCheck);
-      initNavbar(); // Run navbar logic once <nav> is present
+  // ==========================================
+  // 📎 Navigation Links - Smooth scroll with offset
+  // ==========================================
+  navLinkItems.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+
+      // Close mobile menu with smooth animation
+      if (navLinks?.classList.contains("show")) {
+        navLinks.classList.remove("show");
+        menuIcon?.classList.replace("fa-times", "fa-bars");
+      }
+
+      // Handle internal section links with offset
+      if (href && href.startsWith("#")) {
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          
+          // Get navbar height for offset
+          const navbarHeight = getNavbarHeight();
+          const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight; 
+          
+          window.scrollTo({
+            top: targetPosition,
+            behavior: "smooth",
+          });
+        }
+      }
+    });
+  });
+
+  // ==========================================
+  // 📜 Navbar scroll behavior - Desktop fixed
+  // ==========================================
+  window.addEventListener("scroll", () => {
+    const currentScrollY = window.scrollY;
+
+    // Add background when scrolled
+    if (currentScrollY > 10) {
+      nav?.classList.add("scrolled");
+    } else {
+      nav?.classList.remove("scrolled");
     }
-  }, 100); // check every 100ms until nav exists
+  });
+
+  // ==========================================
+  // 🔄 Recalculate offset on window resize
+  // ==========================================
+  let resizeTimeout;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      applyScrollOffset();
+    }, 250);
+  });
+
+  // ==========================================
+  // 🚀 Initial offset application (fallback)
+  // ==========================================
+  // Apply offset after a short delay to ensure navbar is rendered
+  setTimeout(applyScrollOffset, 500);
 });
